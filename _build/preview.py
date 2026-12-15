@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Builds Pencl_Social_Preview.html in the folder root: every post and reel as it will look on Facebook, Instagram and LinkedIn.
 usage: python preview.py
 """
@@ -24,7 +24,8 @@ for p in POSTS:
     c = p["creative"]
     if isinstance(c, tuple):
         it["kind"] = "reel"
-        it["src"] = "Reels/" + quote(c[1])
+        it["vers"] = [dict(label=l, src="Reels/" + quote(m)) for l, m in c[1]]
+        it["src"] = it["vers"][0]["src"]
         it["poster"] = f"_preview/posters/{c[2]}.jpg"
         it["dur"] = c[3]
         it["thumb"] = it["poster"]
@@ -107,6 +108,11 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 body[data-plat=fb] .col:not(.fb),body[data-plat=ig] .col:not(.ig),body[data-plat=li] .col:not(.li){display:none}
 body[data-type=Static] .post:not([data-type=Static]),body[data-type=Reel] .post:not([data-type=Reel]){display:none}
 body[data-type=Static] .ci:not([data-type=Static]),body[data-type=Reel] .ci:not([data-type=Reel]){opacity:.25}
+.ph>div:nth-child(2){flex:1}
+.vers{display:flex;flex-direction:column;align-items:flex-end;gap:10px;max-width:330px;margin-top:6px}
+.vseg button{padding:8px 22px}
+.vnote{background:#FBEBD3;color:var(--copper);font-weight:700;font-size:14px;line-height:1.35;padding:10px 14px;border-radius:14px;text-align:right}
+.chip.t-ver{background:#FBEBD3;color:var(--copper)}
 .pend-box{max-width:760px;margin:0 auto;border:2px dashed #CBBFA6;border-radius:24px;padding:34px;text-align:center;color:var(--muted);font-size:18px;font-weight:600;background:rgba(255,255,255,.4)}
 .pend-box b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
 /* ── shared platform look ── */
@@ -212,11 +218,10 @@ footer{padding:30px 0 60px;color:var(--muted);font-size:14px;font-weight:600;tex
 
 <div class="wrap">
   <div class="hero">
-    <div><h1>Pencl social, <span class="acc">as it will post.</span></h1>
-      <p>__RANGE__. Each post below is shown exactly as it appears in the Facebook, Instagram and LinkedIn feeds, with the real caption. Tap “more” to open a caption, and tap a reel to turn the sound on.</p></div>
+    <div><h1>Pencl social, <span class="acc">as it will post.</span></h1></div>
     <div class="stats"><div class="stat"><b>__NSTAT__</b><span>Posts</span></div><div class="stat"><b>__NREEL__</b><span>Reels</span></div><div class="stat"><b>3</b><span>Platforms</span></div></div>
   </div>
-  <div class="cal" id="cal"></div>
+
   <div id="posts"></div>
   <footer>Pencl · penclit.com · Preview only. Feed layouts are simplified, and real feeds may differ slightly by device and app version.</footer>
 </div>
@@ -226,7 +231,7 @@ footer{padding:30px 0 60px;color:var(--muted);font-size:14px;font-weight:600;tex
 const DATA = __DATA__;
 const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 function fmt(t, links){
-  let h = esc(t).replace(/(#[A-Za-z0-9_]+)/g,'<span class="tag">$1</span>');
+  let h = esc(t).replace(/(^|\s)(#[A-Za-z0-9_]+)/g,'$1<span class="tag">$2</span>');
   if(links) h = h.replace(/(https?:\/\/[^\s<]+|\bpenclit\.com\b)(?![^<]*<\/span>)/g,'<span class="lnk">$1</span>');
   return h;
 }
@@ -291,17 +296,13 @@ function li(p){
     <div class="bar"><span>${I.thumb}Like</span><span>${I.cmt}Comment</span><span>${I.repost}Repost</span><span>${I.send}Send</span></div></div>`;
 }
 
-const cal = document.getElementById('cal'), posts = document.getElementById('posts');
-const weeks = [...new Set(DATA.map(p=>p.week))];
-cal.innerHTML = weeks.map(w => `<div class="wk"><h3>${w}</h3>` + DATA.filter(p=>p.week===w).map(p => {
-  const th = p.kind==='pending' ? '<div class="th pend"></div>' : `<div class="th ${p.kind==='reel'?'rth':''}" style="background-image:url('${p.thumb}')"></div>`;
-  return `<a class="ci k-${p.kind}" data-type="${p.type}" href="#${p.id}">${th}<div><div class="dt">${p.dow} ${p.day} ${p.mon} · ${p.kind==='pending'?'Carousel · in design':p.type}</div><div class="tm">${p.theme}</div></div></a>`;
-}).join('') + '</div>').join('');
+const posts = document.getElementById('posts');
+const vers = p => p.vers && p.vers.length > 1 ? `<div class="vers"><div class="seg vseg">${p.vers.map((v,k) => `<button data-src="${v.src}" class="${k?'':'on'}">${v.label}</button>`).join('')}</div>${p.note?`<div class="vnote">${p.note}</div>`:''}</div>` : '';
 
 posts.innerHTML = DATA.filter(p=>p.kind!=='pending').map(p => `
 <section class="post" id="${p.id}" data-type="${p.type}">
   <div class="ph"><div class="date"><small>${p.dow}</small><b>${p.day}</b><i>${p.mon}</i></div>
-    <div><h2>${p.theme}</h2><div class="chips"><span class="chip t-${p.type}">${p.type==='Reel'?'Reel · '+p.dur:'Static post · 4:5'}</span><span class="chip">${p.funnel}</span><span class="chip">${p.week}</span></div></div></div>
+    <div><h2>${p.theme}</h2><div class="chips"><span class="chip t-${p.type}">${p.type==='Reel'?'Reel · '+p.dur:'Static post · 4:5'}</span><span class="chip">${p.funnel}</span>${p.vers&&p.vers.length>1?'<span class="chip t-ver">2 versions · music only</span>':''}</div></div>${vers(p)}</div>
   <div class="row">
     <div class="col fb"><div class="plab"><span class="dot d-fb"></span>Facebook <em>${p.kind==='reel'?'Reels':'Feed'}</em></div>${fb(p)}</div>
     <div class="col ig"><div class="plab"><span class="dot d-ig"></span>Instagram <em>${p.kind==='reel'?'Reels':'Feed'}</em></div>${ig(p)}</div>
@@ -315,6 +316,10 @@ function fitMore(){ document.querySelectorAll('.cap').forEach(c => {
   m.style.display = c.scrollHeight > c.clientHeight + 2 ? '' : 'none';
 });}
 document.addEventListener('click', e => {
+  const vb = e.target.closest('.vseg button'); if(vb){ const sec = vb.closest('.post');
+    vb.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x===vb));
+    sec.querySelectorAll('video').forEach(v => { const play = !v.paused; v.src = vb.dataset.src; v.load(); if(play) v.play().catch(()=>{}); });
+    return; }
   const m = e.target.closest('.more'); if(m){ const c = m.parentElement; c.classList.remove('clamp'); m.remove(); e.stopPropagation(); return; }
   const rc = e.target.closest('.reel .cap.clamp'); if(rc){ rc.classList.remove('clamp'); return; }
   const t = e.target.closest('.tap,.snd'); if(t){
@@ -352,11 +357,10 @@ window.addEventListener('load', () => { fitMore(); if(location.hash){ const t = 
 </script>
 </body></html>"""
 
-first, last = date.fromisoformat(POSTS[0]["date"]), date.fromisoformat(POSTS[-1]["date"])
-rng = f"{first.day} {first.strftime('%B %Y')} to {last.day} {last.strftime('%B %Y')}"
+
 html = (HTML.replace("__GLYPH__", GLYPH)
         .replace("__DATA__", json.dumps(items, ensure_ascii=False))
-        .replace("__RANGE__", rng)
+
         .replace("__NSTAT__", str(sum(i["kind"] == "static" for i in items)))
         .replace("__NREEL__", str(sum(i["kind"] == "reel" for i in items))))
 OUT.write_text(html, encoding="utf-8")

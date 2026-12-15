@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """Pencl brand-page organic statics: one 1080x1350 (4:5) design per post, used on LinkedIn, Facebook and Instagram.
 usage: python social.py            -> render all
        python social.py P1 P4      -> render some
@@ -87,7 +87,7 @@ def doc(inner, cls=""):
 def P1():
     rows = [("Land", "$1,250,000", "ok"), ("Site work, horizontal", "$2,840,000", "ok"),
             ("Engineering & survey", "$70,500", "ok"), ("Interest carry", "—", "q"),
-            ("Contingency", "$142,000", "ok"), ("Net profit", "$812,400", "tot")]
+            ("Contingency", "$142,000", "ok"), ("Projected net profit", "$812,400", "tot")]
     tick = ('<svg width="40" height="30" viewBox="0 0 40 30"><path d="M3 16 L14 26 L37 3" fill="none" stroke="#9C6631" '
             'stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>')
     body = ""
@@ -113,11 +113,11 @@ def P1():
     marks = ""
     inner = (brand() +
              '<div class="abs" style="left:84px;right:84px;top:178px">'
-             '<div class="eyebrow">Pro forma audit</div>'
+             '<div class="eyebrow">Pro forma checker</div>'
              f'<h1 style="font-size:98px;margin-top:22px">Are you sure your pro forma {acc("checks out?")}</h1></div>'
              + sheet + marks + pencil(470, -14, "left:520px;top:1000px") +
              '<div class="abs" style="left:84px;top:1112px"><div class="btn">Check Your Math <span style="font-size:36px">→</span></div></div>'
-             + foot("Free · your file is read on your device"))
+             + foot(""))
     return doc(inner)
 
 
@@ -205,8 +205,8 @@ def P3():
 
 # ───────────────────────── 04 · Every deal pencils at 9 PM (MOFU) ─────────────────────────
 def mini_sheet(light, flagged):
-    rows = [("Lot price", "$82,000", "Nudged up"), ("Interest carry", "$0", "Left out"),
-            ("Sales pace", "12 lots / mo", "Too hopeful")]
+    rows = [("Lot price", "$82,000", "Inflated"), ("Interest carry", "$0", "Left out"),
+            ("Selling pace", "12 lots / mo", "Too hopeful")]
     bg = "#FFFFFF" if light else "rgba(247,244,236,.07)"
     bd = "none" if light else "2px solid rgba(247,244,236,.16)"
     col = INK if light else CREAM
@@ -220,7 +220,7 @@ def mini_sheet(light, flagged):
     verdict = ('<span class="pill" style="background:#FBEBD3;color:#9C6631;font-size:22px;padding:8px 16px">Still a GO?</span>' if flagged
                else '<span class="pill" style="background:#2E7A5C;color:#E9FFF4;font-size:22px;padding:8px 16px">✓ GO</span>')
     r += (f'<div style="display:flex;align-items:center;justify-content:space-between;height:68px;padding:0 26px;font-size:30px;font-weight:800">'
-          f'<span>Net profit</span><span style="display:flex;align-items:center;gap:18px"><span style="{"text-decoration:line-through;text-decoration-color:#B5452F;text-decoration-thickness:4px;opacity:.6" if flagged else ""}">$1,640,000</span>{verdict}</span></div>')
+          f'<span>Projected net profit</span><span style="display:flex;align-items:center;gap:18px"><span style="{"text-decoration:line-through;text-decoration-color:#B5452F;text-decoration-thickness:4px;opacity:.6" if flagged else ""}">$1,640,000</span>{verdict}</span></div>')
     sh = "box-shadow:0 30px 60px -34px rgba(26,26,24,.45);" if light else ""
     return f'<div style="background:{bg};border:{bd};border-radius:24px;overflow:hidden;color:{col};{sh}">{r}</div>'
 
@@ -300,7 +300,7 @@ def P6():
              + brand(True) +
              '<div class="abs" style="left:84px;right:84px;top:170px"><div class="eyebrow">Year-end desk clean-out</div>'
              f'<h1 style="font-size:92px;margin-top:20px">Don\'t carry {acc("dead deals")} into 2027.</h1>'
-             '<div style="font-size:36px;margin-top:22px;color:rgba(247,244,236,.86);font-weight:600">Run every parcel through Pencl.</div></div>'
+             '<div style="font-size:36px;margin-top:22px;color:rgba(247,244,236,.86);font-weight:600">Run every deal through Pencl.</div></div>'
              '<div class="abs" style="left:84px;top:590px;width:440px">' + col("Keep the GOs.", "✓", "#E3B67F") + keep + '</div>'
              '<div class="abs" style="left:556px;top:590px;width:440px">' + col("Drop the NO-GOs.", "✕", "#E98C77") + drop + '</div>'
              '<div class="abs" style="left:84px;top:1112px"><div class="btn cu">Put a Pencl to it <span style="font-size:36px">→</span></div></div>'
